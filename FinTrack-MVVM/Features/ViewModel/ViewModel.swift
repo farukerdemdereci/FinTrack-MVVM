@@ -9,12 +9,14 @@ import Foundation
 
 @MainActor
 final class ViewModel {
-    weak var delegate: ViewModelDelegate?
 
     private let service: ServiceProtocol
 
     private(set) var datas: [Data] = []
     private(set) var errorMessage: String?
+
+    var onDataUpdated: (() -> Void)?
+    var onError: ((String) -> Void)?
 
     init(service: ServiceProtocol) {
         self.service = service
@@ -46,11 +48,12 @@ final class ViewModel {
                 )
             )
 
-            delegate?.viewModelDidUpdateData()
+            onDataUpdated?()
 
         } catch {
             let message = error.localizedDescription
             errorMessage = message
+            onError?(message)
         }
     }
 }

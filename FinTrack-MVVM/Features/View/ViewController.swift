@@ -28,14 +28,22 @@ final class ViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        viewModel.delegate = self
-
         view.backgroundColor = .systemBackground
-
+        bindViewModel()
         setupTableView()
 
         Task {
             await viewModel.fetchData()
+        }
+    }
+    
+    private func bindViewModel() {
+        viewModel.onDataUpdated = { [weak self] in
+            self?.tableView.reloadData()
+        }
+
+        viewModel.onError = { message in
+            print(message)
         }
     }
 }
@@ -73,11 +81,5 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
-    }
-}
-
-extension ViewController: ViewModelDelegate {
-    func viewModelDidUpdateData() {
-        tableView.reloadData()
     }
 }
