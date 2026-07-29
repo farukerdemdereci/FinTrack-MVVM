@@ -1,0 +1,7 @@
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Secrets
+FinTrack-MVVM/App/Config.swift
