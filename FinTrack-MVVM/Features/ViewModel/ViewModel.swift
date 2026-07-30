@@ -12,7 +12,7 @@ final class ViewModel {
 
     private let service: ServiceProtocol
 
-    private(set) var datas: [Data] = []
+    private(set) var items: [MarketItem] = []
     private(set) var errorMessage: String?
 
     var onDataUpdated: (() -> Void)?
@@ -32,17 +32,17 @@ final class ViewModel {
                 gramGold
             )
 
-            datas = currencyResult.map {
+            items = currencyResult.map {
                 let tryPrice = 1 / $0.rate
 
-                return Data(
+                return MarketItem(
                     name: $0.name,
                     price: String(format: "%.2f ₺", tryPrice)
                 )
             }
 
-            datas.append(
-                Data(
+            items.append(
+                MarketItem(
                     name: goldResult.name,
                     price: "\(goldResult.sellingstr) ₺"
                 )
