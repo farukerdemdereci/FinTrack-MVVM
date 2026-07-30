@@ -38,11 +38,23 @@ final class ViewController: UIViewController {
             await viewModel.fetchData()
         }
     }
+    
+    private func showAlert(message: String) {
+        let alert = UIAlertController(
+            title: "Hata",
+            message: message,
+            preferredStyle: .alert
+        )
+
+        alert.addAction(UIAlertAction(title: "Tamam", style: .default))
+
+        present(alert, animated: true)
+    }
 }
 
 extension ViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.datas.count
+        return viewModel.items.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -50,7 +62,7 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
             return UITableViewCell()
         }
 
-        let item = viewModel.datas[indexPath.row]
+        let item = viewModel.items[indexPath.row]
 
         cell.configure(
             name: item.name,
@@ -79,5 +91,8 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
 extension ViewController: ViewModelDelegate {
     func viewModelDidUpdateData() {
         tableView.reloadData()
+    }
+    func viewModelDidReceiveError(_ message: String) {
+        showAlert(message: message)
     }
 }

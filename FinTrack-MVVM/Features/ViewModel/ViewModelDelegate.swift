@@ -9,4 +9,5 @@ import Foundation
 
 protocol ViewModelDelegate: AnyObject {
     func viewModelDidUpdateData()
+    func viewModelDidReceiveError(_ message: String)
 }
