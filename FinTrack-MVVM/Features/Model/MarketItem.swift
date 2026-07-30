@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Data {
+struct MarketItem {
     let name: String
     let price: String
 }

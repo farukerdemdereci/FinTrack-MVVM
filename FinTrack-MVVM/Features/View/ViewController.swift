@@ -6,9 +6,11 @@
 //
 
 import UIKit
+import Combine
 
 final class ViewController: UIViewController {
     private let viewModel: ViewModel
+    private var cancellables = Set<AnyCancellable>()
     
     init(viewModel: ViewModel) {
         self.viewModel = viewModel
@@ -28,21 +30,47 @@ final class ViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        viewModel.delegate = self
-
         view.backgroundColor = .systemBackground
 
         setupTableView()
-
+        bindViewModel()
+        
         Task {
             await viewModel.fetchData()
         }
+    }
+    
+    private func bindViewModel() {
+        viewModel.$items
+            .sink { [weak self] _ in
+                self?.tableView.reloadData()
+            }
+            .store(in: &cancellables)
+
+        viewModel.$errorMessage
+            .compactMap { $0 }
+            .sink { [weak self] message in
+                self?.showAlert(message: message)
+            }
+            .store(in: &cancellables)
+    }
+    
+    private func showAlert(message: String) {
+        let alert = UIAlertController(
+            title: "Hata",
+            message: message,
+            preferredStyle: .alert
+        )
+
+        alert.addAction(UIAlertAction(title: "Tamam", style: .default))
+
+        present(alert, animated: true)
     }
 }
 
 extension ViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.datas.count
+        return viewModel.items.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -50,7 +78,7 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
             return UITableViewCell()
         }
 
-        let item = viewModel.datas[indexPath.row]
+        let item = viewModel.items[indexPath.row]
 
         cell.configure(
             name: item.name,
@@ -73,11 +101,5 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
-    }
-}
-
-extension ViewController: ViewModelDelegate {
-    func viewModelDidUpdateData() {
-        tableView.reloadData()
     }
 }
