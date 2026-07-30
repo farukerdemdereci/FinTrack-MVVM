@@ -6,11 +6,12 @@
 //
 
 import UIKit
-import Combine
+import RxSwift
+import RxCocoa
 
 final class ViewController: UIViewController {
     private let viewModel: ViewModel
-    private var cancellables = Set<AnyCancellable>()
+    private let disposeBag = DisposeBag()
     
     init(viewModel: ViewModel) {
         self.viewModel = viewModel
@@ -39,20 +40,19 @@ final class ViewController: UIViewController {
             await viewModel.fetchData()
         }
     }
-    
-    private func bindViewModel() {
-        viewModel.$items
-            .sink { [weak self] _ in
-                self?.tableView.reloadData()
-            }
-            .store(in: &cancellables)
 
-        viewModel.$errorMessage
-            .compactMap { $0 }
-            .sink { [weak self] message in
+    private func bindViewModel() {
+        viewModel.items
+            .subscribe(onNext: { [weak self] _ in
+                self?.tableView.reloadData()
+            })
+            .disposed(by: disposeBag)
+
+        viewModel.errorMessage
+            .subscribe(onNext: { [weak self] message in
                 self?.showAlert(message: message)
-            }
-            .store(in: &cancellables)
+            })
+            .disposed(by: disposeBag)
     }
     
     private func showAlert(message: String) {
@@ -70,7 +70,7 @@ final class ViewController: UIViewController {
 
 extension ViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.items.count
+        return viewModel.items.value.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -78,7 +78,7 @@ extension ViewController: UITableViewDelegate, UITableViewDataSource {
             return UITableViewCell()
         }
 
-        let item = viewModel.items[indexPath.row]
+        let item = viewModel.items.value[indexPath.row]
 
         cell.configure(
             name: item.name,

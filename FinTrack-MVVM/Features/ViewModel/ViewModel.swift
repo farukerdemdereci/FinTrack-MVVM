@@ -6,15 +6,16 @@
 //
 
 import Foundation
-import Combine
+import RxSwift
+import RxRelay
 
 @MainActor
 final class ViewModel {
 
     private let service: ServiceProtocol
 
-    @Published private(set) var items: [MarketItem] = []
-    @Published private(set) var errorMessage: String?
+    let items = BehaviorRelay<[MarketItem]>(value: [])
+    let errorMessage = PublishRelay<String>()
 
     init(service: ServiceProtocol) {
         self.service = service
@@ -30,7 +31,7 @@ final class ViewModel {
                 gramGold
             )
 
-            items = currencyResult.map {
+            let mappedItems = currencyResult.map {
                 let tryPrice = 1 / $0.rate
 
                 return MarketItem(
@@ -39,15 +40,15 @@ final class ViewModel {
                 )
             }
 
-            items.append(
-                MarketItem(
-                    name: goldResult.name,
-                    price: "\(goldResult.sellingstr) ₺"
-                )
+            let goldItem = MarketItem(
+                name: goldResult.name,
+                price: "\(goldResult.sellingstr) ₺"
             )
 
+            items.accept(mappedItems + [goldItem])
+
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage.accept(error.localizedDescription)
         }
     }
 }
